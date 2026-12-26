@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Lò Rubik</title>
+<meta name="description" content="Ứng dụng học và giải Rubik bằng tiếng Việt. Quét khối 3×3 bằng camera hoặc ảnh, rồi xem lời giải từng bước trên khối 3D theo cách cơ bản, CFOP hoặc ngắn nhất. Có lộ trình bài học, thư viện F2L, OLL, PLL, đồng hồ bấm giờ, đố thế và khối ảo 2×2 đến 7×7. Lời giải giải thích từng nước, có âm thanh. Nền vàng, khối đen nhiều màu. Rubik's cube solver, trainer, speedcubing timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#ffcf1a">
+</head><body>
+<header><b class="logo"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#14130f"/><g><rect x="3" y="3" width="8" height="8" rx="2" fill="#c41e2a"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#ffd500"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#0a50c8"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#009b48"/></g></svg>Lò Rubik</b>
+<nav id="nav" aria-label="Các mục"><a href="#giai">Giải</a><a href="#hoc">Học</a><a href="#cong-thuc">Công thức</a><a href="#luyen-tap">Luyện tập</a><a href="#choi">Chơi</a></nav></header>
+<main>
+<section id="stage" aria-label="Khối Rubik 3D">
+  <div id="view3d"><canvas id="gl"></canvas><div id="cap" aria-live="polite"><strong id="mv"></strong><span id="mvd"></span></div>
+    <button id="snd" class="mini" type="button"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path id="snd-o" d="M15 8.5a5 5 0 010 7M17.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2"/><path id="snd-x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6"/></svg><span></span></button>
+    <button id="recam" class="mini" type="button">Về góc nhìn đầu</button></div>
+  <div id="scan" hidden>
+    <div id="finder"><video id="vid" playsinline muted></video><canvas id="pic" hidden></canvas><canvas id="ov"></canvas><div id="arrow" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M92 36H46V14L6 50l40 36V64h46z" fill="currentColor" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg></div><p id="live"></p></div>
+  </div>
+  <div id="player">
+    <input id="seek" type="range" min="0" max="0" value="0" aria-label="Vị trí trong lời giải">
+    <div class="ctl"><button data-p="pstep" type="button" aria-label="Về đầu bước trước"><svg viewBox="0 0 24 24"><path d="M12 5v14L4 12zM20 5v14l-8-7z"/></svg></button><button data-p="prev" type="button" aria-label="Lùi một nước"><svg viewBox="0 0 24 24"><path d="M16 5v14L6 12z"/></svg></button><button data-p="play" type="button" aria-label="Chạy hoặc dừng" id="playb"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button data-p="next" type="button" aria-label="Tới một nước"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7z"/></svg></button><button data-p="nstep" type="button" aria-label="Tới bước sau"><svg viewBox="0 0 24 24"><path d="M12 5v14l8-7zM4 5v14l8-7z"/></svg></button>
+    <select id="speed" aria-label="Tốc độ"><option value="r">Rất chậm</option><option value="s">Chậm</option><option value="v">Vừa</option><option value="n">Nhanh</option></select></div>
+  </div>
+</section>
+<div id="panel">
+
+<section data-v="giai">
+  <div id="s-in">
+    <h1>Đưa khối của bạn vào</h1>
+    <p>Lật sáu mặt trước camera, trang tự nhận từng mặt. Rồi chọn cách giải: cơ bản cho người mới, CFOP cho người muốn nhanh, hoặc lời giải ngắn nhất.</p>
+    <div class="big"><button id="b-cam" class="pri" type="button">Mở camera quét khối</button><button id="b-photo" type="button">Quét bằng ảnh chụp</button><button id="b-paint" type="button">Tự tô màu</button><button id="b-rand" type="button">Thử khối ngẫu nhiên</button></div>
+    <label for="scr">Hoặc nhập công thức xáo, bắt đầu từ khối đã giải, trắng ở trên, xanh lá ở trước</label>
+    <div class="row"><input id="scr" placeholder="R U R' F2 D L'" autocapitalize="off" autocomplete="off" spellcheck="false"><button id="b-scr" type="button">Áp dụng</button></div>
+    <p id="in-msg" class="msg" role="status"></p>
+  </div>
+  <div id="s-scan" hidden>
+    <h1 id="sc-t"></h1><p id="sc-d"></p>
+    <div id="faces" class="faces"></div>
+    <p id="sc-msg" class="msg" role="status"></p>
+    <div id="cam-ctl" class="big"><button id="b-flip" type="button">Đổi camera</button><button id="b-tophoto" type="button">Dùng ảnh</button></div>
+    <div id="pic-ctl" hidden><div class="big"><label class="btn pri">Chọn 6 ảnh<input type="file" id="f-pick" accept="image/*" multiple></label><label class="btn">Chụp từng mặt<input type="file" id="f-shot" accept="image/*" capture="environment"></label><button id="b-tocam" type="button">Dùng camera</button></div>
+      <div id="fit" hidden><label for="zoom">Kéo khung trên ảnh, chỉnh cỡ ở đây</label><input id="zoom" type="range" min="10" max="100" step="0.5"><button id="b-use" class="pri" type="button">Dùng mặt này</button></div></div>
+    <button id="b-x" type="button">Thoát quét</button>
+  </div>
+  <div id="s-edit" hidden>
+    <h1>Kiểm tra màu</h1><p>Chọn một màu rồi chạm vào ô cần sửa. Trắng ở trên, xanh lá ở phía trước.</p>
+    <div id="pal" class="pal" role="radiogroup" aria-label="Màu tô"></div>
+    <div id="net"></div><p id="ed-msg" class="msg" role="status"></p>
+    <div class="big"><button id="b-ok" class="pri" type="button">Giải khối này</button><button id="b-clear" type="button">Xóa trắng</button><button id="b-back" type="button">Nhập lại từ đầu</button></div>
+  </div>
+  <div id="s-sol" hidden>
+    <h1 id="so-t">Lời giải</h1>
+    <div id="modes" class="seg" role="group" aria-label="Cách giải"></div>
+    <p id="hold"></p>
+    <div class="opts"><label class="chk"><input type="checkbox" id="o-stop"> Dừng sau mỗi bước</label><label class="chk"><input type="checkbox" id="o-foc"> Làm nổi mảnh đang xử lý</label><label class="chk" id="l-voice" hidden><input type="checkbox" id="o-voice"> Đọc to</label></div>
+    <div id="why" aria-live="polite" hidden><b id="why-n"></b><p id="why-t"></p></div>
+    <div id="steps"></div>
+    <div class="big"><button id="b-new" type="button">Giải khối khác</button><button id="b-fix" type="button">Sửa màu</button><button id="b-copy" type="button">Chép lời giải</button></div><p id="so-msg" class="msg" role="status"></p>
+  </div>
+</section>
+
+<section data-v="hoc" hidden><div id="learn"></div></section>
+<section data-v="cong-thuc" hidden>
+  <h1>Thư viện công thức</h1><p>Chạm vào một thế để xem nó chạy trên khối. Vàng ở trên.</p>
+  <div id="sets" class="seg"></div><div class="row"><input id="q" type="search" placeholder="Tìm: T, 33, chữ L, R U R'" aria-label="Tìm công thức"><span id="lrn"></span></div><div id="algs"></div>
+</section>
+<section data-v="luyen-tap" hidden>
+  <div id="tmode" class="seg"></div>
+  <div id="t-time"><div class="row"><select id="ev" aria-label="Loại khối"><option value="3">3×3</option><option value="2">2×2</option><option value="4">4×4</option><option value="5">5×5</option></select><label class="chk"><input type="checkbox" id="insp"> 15 giây quan sát</label><button id="b-nscr" type="button">Xáo khác</button></div>
+    <p id="scramble"></p>
+    <button id="pad" type="button"><span id="clock">0.00</span><small id="padh">Giữ rồi thả để bắt đầu. Trên máy tính dùng phím cách.</small></button>
+    <div id="stats"></div><svg id="chart" height="110" role="img" aria-label="Biểu đồ các lượt giải"></svg><div id="hist"></div></div>
+  <div id="t-case" hidden><h1>Đố thế</h1><p>Nhìn khối, nhớ công thức, rồi mới mở đáp án. Thế nào bạn quên sẽ gặp lại nhiều hơn.</p><div id="cset" class="seg"></div><div id="qbox"></div></div>
+</section>
+<section data-v="choi" hidden>
+  <h1>Chơi tự do</h1><p>Vuốt trên khối để xoay lớp, vuốt ra ngoài khối để đổi góc nhìn. Bàn phím: R L U D F B, giữ Shift để đảo chiều.</p>
+  <div id="sizes" class="seg"></div>
+  <div id="keys"></div>
+  <div class="big"><button id="b-mix" class="pri" type="button">Xáo khối</button><button id="b-undo" type="button">Hoàn tác</button><button id="b-reset" type="button">Về ban đầu</button></div>
+  <p id="pl-msg" class="msg" role="status"></p>
+</section>
+</div></main>
+<script src="vendor/three.min.js"></script>
+<script src="core.js"></script><script src="algs.js"></script><script src="lessons.js"></script>
+<script src="sfx.js"></script><script src="coach.js"></script><script src="stage.js"></script><script src="scan.js"></script><script src="app.js"></script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>
