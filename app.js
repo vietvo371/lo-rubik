@@ -25,7 +25,7 @@ function say(t) {
 
 // Tốc độ: [thời gian xoay, thời gian nghỉ để đọc và làm theo] tính bằng ms
 const SPD = { r: [1700, 3200], s: [1100, 1700], v: [650, 600], n: [300, 60] }, sleep = ms => new Promise(r => setTimeout(r, ms));
-const sndUi = () => { Sfx.on = !!db.sfx; $('snd').setAttribute('aria-pressed', !!db.sfx); $('snd').querySelector('span').textContent = db.sfx ? 'Âm thanh bật' : 'Âm thanh tắt'; $('snd-x').style.display = db.sfx ? 'none' : ''; }; $('snd').onclick = () => { db.sfx = db.sfx ? 0 : 1; save(); sndUi(); Sfx.clack(); }; sndUi();
+const sndUi = () => { Sfx.on = !!db.sfx; $('snd').setAttribute('aria-pressed', !!db.sfx); $('snd').setAttribute('aria-label', 'Âm thanh'); $('snd').querySelector('span').textContent = db.sfx ? 'Âm thanh bật' : 'Âm thanh tắt'; $('snd-x').style.display = db.sfx ? 'none' : ''; }; $('snd').onclick = () => { db.sfx = db.sfx ? 0 : 1; save(); sndUi(); Sfx.clack(); }; sndUi();
 Stage.onStart = sec => Sfx.turn(sec); Stage.onSnap = () => Sfx.clack();
 // ---- Trình phát dùng chung cho lời giải, bài học và công thức
 const P = { n: 3, start: null, pre: [], mv: [], steps: [], i: 0, playing: false, tok: 0, cb: null };
@@ -72,7 +72,7 @@ $('recam').onclick = () => Stage.view();
 // ---- Điều hướng
 const VIEWS = ['giai', 'hoc', 'cong-thuc', 'luyen-tap', 'choi']; let view = '';
 function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'giai'; if (v === view) return; view = v;
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'giai'; if (v === view) return; view = v; document.body.dataset.view = v;
   if (!$('scan').hidden) endScan(); stop(); tStop();
   $$('[data-v]').forEach(s => s.hidden = s.dataset.v !== v); $$('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('panel').scrollTop = 0; Stage.free = false;
@@ -245,7 +245,7 @@ function demo(d, el) {
   load({ n, pre: d[2] === 's' ? [] : n === 3 ? ['z2', ...Core.invert(a)] : Core.invert(a), steps: [{ alg: a }] });
 }
 function learn() {
-  const box = $('learn'); $('panel').scrollTop = 0;
+  const box = $('learn'); $('panel').scrollTop = 0; document.body.classList.toggle('lesson', !!lesson);
   if (!lesson) {
     const n = LS.filter(l => db.done[l.id]).length, nx = LS.find(l => !db.done[l.id]);
     box.innerHTML = `<h1>Từ con số không tới cao thủ</h1><p>${LS.length} bài, học theo thứ tự. ${n ? `Bạn đã xong ${n} bài.` : 'Mỗi bài có mẫu chạy ngay trên khối 3D.'}</p><div class="bar"><i style="width:${n / LS.length * 100}%"></i></div>${nx ? `<div class="big"><button class="pri" data-l="${nx.id}" type="button">${n ? 'Học tiếp' : 'Bắt đầu'}: ${nx.t}</button></div>` : ''}` +
@@ -306,8 +306,8 @@ function stats() {
   $('hist').innerHTML = l.length ? l.map((s, i) => [s, i]).slice(-30).reverse().map(([s, i]) => `<div class="sv"><b title="${esc(s.s)}">${i + 1}. ${fmt(val(s))}</b><button type="button" data-h="${i}" data-a="+2" aria-pressed="${s.p === '+2'}">+2</button><button type="button" data-h="${i}" data-a="DNF" aria-pressed="${s.p === 'DNF'}">DNF</button><button type="button" data-h="${i}" data-a="x">Xóa</button></div>`).join('') : '<p>Chưa có lượt nào. Kết quả được lưu trên máy này.</p>';
 }
 $('hist').onclick = e => { const d = e.target.dataset; if (d.h === undefined) return; const l = list(), s = l[+d.h]; if (d.a === 'x') l.splice(+d.h, 1); else s.p = s.p === d.a ? '' : d.a; save(); stats(); };
-const HT = 'Giữ rồi thả để bắt đầu. Trên máy tính dùng phím cách.';
-function pcls(c) { $('pad').className = c; } function tStop() { cancelAnimationFrame(raf); clearInterval(iv); clearTimeout(hold); tst = 'idle'; pcls(''); $('padh').textContent = HT; }
+const HT = 'Giữ rồi thả để bắt đầu.<span class="kb"> Hoặc dùng phím cách.</span>';
+function pcls(c) { $('pad').className = c; } function tStop() { cancelAnimationFrame(raf); clearInterval(iv); clearTimeout(hold); tst = 'idle'; pcls(''); $('padh').innerHTML = HT; }
 let pen = '';
 function down() {
   if (tst === 'run') { const t = performance.now() - t0; Sfx.stop(); tStop(); tst = 'cool'; setTimeout(() => { if (tst === 'cool') tst = 'idle'; }, 400); $('clock').textContent = fmt(t); list().push({ t: Math.round(t), s: scr, p: pen, d: Date.now() }); save(); stats(); newScr(); return; }

@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <title>Lò Rubik</title>
 <meta name="description" content="Ứng dụng học và giải Rubik bằng tiếng Việt. Quét khối 3×3 bằng camera hoặc ảnh, rồi xem lời giải từng bước trên khối 3D theo cách cơ bản, CFOP hoặc ngắn nhất. Có lộ trình bài học, thư viện F2L, OLL, PLL, đồng hồ bấm giờ, đố thế và khối ảo 2×2 đến 7×7. Lời giải giải thích từng nước, có âm thanh. Nền vàng, khối đen nhiều màu. Rubik's cube solver, trainer, speedcubing timer.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#ffcf1a">
@@ -69,12 +69,12 @@
   <div id="tmode" class="seg"></div>
   <div id="t-time"><div class="row"><select id="ev" aria-label="Loại khối"><option value="3">3×3</option><option value="2">2×2</option><option value="4">4×4</option><option value="5">5×5</option></select><label class="chk"><input type="checkbox" id="insp"> 15 giây quan sát</label><button id="b-nscr" type="button">Xáo khác</button></div>
     <p id="scramble"></p>
-    <button id="pad" type="button"><span id="clock">0.00</span><small id="padh">Giữ rồi thả để bắt đầu. Trên máy tính dùng phím cách.</small></button>
+    <button id="pad" type="button"><span id="clock">0.00</span><small id="padh">Giữ rồi thả để bắt đầu.<span class="kb"> Hoặc dùng phím cách.</span></small></button>
     <div id="stats"></div><svg id="chart" height="110" role="img" aria-label="Biểu đồ các lượt giải"></svg><div id="hist"></div></div>
   <div id="t-case" hidden><h1>Đố thế</h1><p>Nhìn khối, nhớ công thức, rồi mới mở đáp án. Thế nào bạn quên sẽ gặp lại nhiều hơn.</p><div id="cset" class="seg"></div><div id="qbox"></div></div>
 </section>
 <section data-v="choi" hidden>
-  <h1>Chơi tự do</h1><p>Vuốt trên khối để xoay lớp, vuốt ra ngoài khối để đổi góc nhìn. Bàn phím: R L U D F B, giữ Shift để đảo chiều.</p>
+  <h1>Chơi tự do</h1><p>Vuốt trên khối để xoay lớp, vuốt ra ngoài khối để đổi góc nhìn.<span class="kb"> Bàn phím: R L U D F B, giữ Shift để đảo chiều.</span></p>
   <div id="sizes" class="seg"></div>
   <div id="keys"></div>
   <div class="big"><button id="b-mix" class="pri" type="button">Xáo khối</button><button id="b-undo" type="button">Hoàn tác</button><button id="b-reset" type="button">Về ban đầu</button></div>
